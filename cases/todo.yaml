@@ -1,0 +1,58 @@
+# 每次执行用例前重置待办列表，重试时也会重置。
+beforeEach:
+  - todo.setup: {}
+  - todo.seed:
+      items:
+        - 今天学习 JS
+        - 明天学习 Rust
+        - 后天学习 AI
+
+cases:
+  - name: 验证待办事项的初始顺序和完成状态
+    tags: [deterministic]
+    steps:
+      - todo.expectState:
+          items:
+            - title: 今天学习 JS
+              completed: false
+            - title: 明天学习 Rust
+              completed: false
+            - title: 后天学习 AI
+              completed: false
+
+  - name: 使用 AI 删除待办事项并将另一项标记为已完成
+    tags: [smoke, ai]
+    steps:
+      - act:
+          prompt: 删除待办事项“明天学习 Rust”。
+          $:
+            timeout: 180000
+      - tap:
+          prompt: 待办事项“后天学习 AI”这一行左侧的圆形复选框
+          $:
+            timeout: 180000
+      - assert:
+          prompt: |-
+            列表中恰好有两条待办事项，且满足以下条件：
+            “后天学习 AI”的复选框已勾选，文字带有删除线。
+            “今天学习 JS”的复选框未勾选。
+            列表中没有“明天学习 Rust”。
+            页脚显示“1 item left”，末尾可以有感叹号。
+          message: 待办列表的内容、完成状态或页脚剩余数量与预期不符。
+          $:
+            timeout: 180000
+      - todo.expectState:
+          items:
+            - title: 今天学习 JS
+              completed: false
+            - title: 后天学习 AI
+              completed: true
+
+afterEach:
+  - todo.captureState: {}
+
+afterAll:
+  - recordToReport:
+      title: TodoMVC 测试执行结束
+      options:
+        content: 本次测试使用自定义节点初始化并核对待办列表，由 AI 执行删除、勾选和页面检查。

@@ -1,0 +1,33 @@
+beforeEach:
+  - todo.setup: {}
+  - todo.seed:
+      items:
+        - 今天学习 JS
+        - 明天学习 Rust
+        - 后天学习 AI
+
+cases:
+  - name: 使用 AI 删除待办事项，再用选择器勾选另一项
+    tags: [hybrid, ai]
+    steps:
+      - act:
+          prompt: 删除待办事项“明天学习 Rust”。
+          $:
+            timeout: 180000
+      - dom.waitFor:
+          selector: '.todo-list li:has(label:text-is("明天学习 Rust"))'
+          state: detached
+      - dom.check:
+          selector: '.todo-list li:has(label:text-is("后天学习 AI")) input.toggle'
+      - dom.expectText:
+          selector: '.todo-list li.completed label'
+          text: 后天学习 AI
+      - todo.expectState:
+          items:
+            - title: 今天学习 JS
+              completed: false
+            - title: 后天学习 AI
+              completed: true
+
+afterEach:
+  - todo.captureState: {}
