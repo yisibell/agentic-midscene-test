@@ -18,6 +18,12 @@ After changing Node registrations in `midscene.config.ts`, run `pnpm run nodes` 
 
 Tests run serially and stop after the first failed case (`test.bail: 1`). Reports are saved and the browser is closed on failure. Reports are written to `midscene_run/report/`; structured results and diagnostic records are saved in `midscene_run/test-results/<runId>/`. Set `MIDSCENE_RUN_DIR` to change the artifact root.
 
+## Publish a local report to GitHub Pages
+
+Select **Settings → Pages → Build and deployment → Source → GitHub Actions**. After a successful `pnpm test`, the `posttest` hook runs `pnpm report:prepare` automatically to copy the latest report to `pages/index.html`. Failed runs skip this hook. To select a failed or older report, run `pnpm report:prepare "<path-to-report.html>"`.
+
+Review the latest report for sensitive screenshots, inputs, and logs before running `pnpm report:publish` on `main`. It prepares the latest report again (including failed runs), commits `pages/index.html` and pushes to `origin/main`. The first publish also includes the Pages workflow if missing from HEAD. The report remains in Git history. Manual workflow runs redeploy the committed report. See the [publishing instructions in Chinese](README.zh.md#发布选定的报告到-github-pages).
+
 ## How preparation works
 
 | Stage | Frequency | What this example does |

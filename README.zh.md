@@ -14,6 +14,20 @@
 
 当 `MIDSCENE_MODEL_AUTH_MODE=siwc` 时，`pnpm test` 会在启动测试前检查 Midscene 登录凭据。令牌已过期、剩余时间不超过 10 分钟或缺少有效期时，脚本会通过 Midscene 刷新并保存凭据。刷新失败会终止测试，请检查代理或重新登录。可单独执行 `pnpm run pretest` 检查。直接调用 `pnpm exec midscene-test` 会跳过此步骤。
 
+## 发布选定的报告到 GitHub Pages
+
+首次发布前，在仓库的 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。将工作流和脚本合入 `main`。测试仍在本机运行，GitHub 无需模型密钥或 ChatGPT 登录凭据。
+
+1. 运行 `pnpm test`。测试通过后，`posttest` 自动运行 `pnpm report:prepare`，按文件名中的测试开始时间选择最新报告并覆盖本地的 `pages/index.html`。测试失败时 pnpm 会跳过 `posttest`。如需发布失败报告或其他报告，可手动运行 `pnpm report:prepare "报告文件路径"`。
+2. 查看最新报告，确认截图、输入数据、路径和错误信息可以公开。报告会保留在 Git 历史中，脚本不会自动脱敏。
+3. 在 `main` 上运行以下命令。它会重新选择最新报告（包括失败的测试），提交 `pages/index.html` 并推送到 `origin/main`。如果工作流尚未纳入当前提交，首次发布会一并提交它。其他暂存文件不会被提交。若有其他未推送的提交，请先单独处理。远程报告相同时跳过推送。
+
+   ```bash
+   pnpm report:publish
+   ```
+
+4. 在 **Actions → Publish Midscene report** 查看部署。成功后打开 [报告首页](https://yisibell.github.io/agentic-midscene-test/)。每次发布都会替换首页。手动运行工作流会重新发布 `main` 当前提交的报告，不会重新跑测试。
+
 ## 准备工作如何执行
 
 | 阶段 | 次数 | 本例中的工作 |

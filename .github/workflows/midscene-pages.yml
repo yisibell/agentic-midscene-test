@@ -1,0 +1,54 @@
+name: Publish Midscene report
+
+on:
+  push:
+    branches: [main]
+    paths: ['pages/index.html']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: midscene-pages
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: pages/index.html
+          sparse-checkout-cone-mode: false
+
+      - name: Package only the selected report
+        shell: bash
+        run: |
+          if [[ ! -f pages/index.html || -L pages/index.html || ! -s pages/index.html ]]; then
+            echo "::error::Run pnpm report:prepare with a local report and commit pages/index.html first."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/site"
+          cp pages/index.html "$RUNNER_TEMP/site/index.html"
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
